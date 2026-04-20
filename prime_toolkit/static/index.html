@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Prime Toolkit</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:      #08080f;
+    --panel:   #0f0f1a;
+    --line:    #1c1c35;
+    --purple:  #7b5ea7;
+    --lilac:   #b896f0;
+    --dim:     #4a4a72;
+    --text:    #ddd8f0;
+    --soft:    #7a748a;
+    --green:   #52c98b;
+    --red:     #e06c75;
+    --amber:   #e5a830;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+  }
+
+  .shell { display: flex; min-height: 100vh; }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    padding: 32px 0;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+  }
+  .logo {
+    padding: 0 24px 28px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 24px;
+  }
+  .logo-mark {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--purple);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .logo-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.2;
+  }
+  .nav { flex: 1; padding: 0 10px; display: flex; flex-direction: column; gap: 2px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 14px; border-radius: 5px;
+    color: var(--soft); font-size: 13px; font-weight: 600;
+    cursor: pointer; border: none; background: none;
+    width: 100%; text-align: left;
+    transition: color .15s, background .15s;
+  }
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.035); }
+  .nav-item.active { color: var(--lilac); background: rgba(123,94,167,0.11); }
+  .nav-icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+  .sidebar-foot {
+    padding: 18px 24px 0;
+    border-top: 1px solid var(--line);
+    margin-top: auto;
+  }
+  .sidebar-foot p {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px; color: var(--dim); line-height: 1.9;
+  }
+
+  /* ── Main ── */
+  .main { flex: 1; padding: 40px 52px 80px; max-width: 820px; }
+
+  .page-head {
+    margin-bottom: 32px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+    display: flex; align-items: flex-end; justify-content: space-between;
+  }
+  .page-title { font-size: 24px; font-weight: 800; color: var(--text); letter-spacing: -.4px; }
+  .page-desc { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--dim); margin-top: 5px; }
+  .complexity-tag {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    color: var(--purple); border: 1px solid var(--line);
+    padding: 4px 10px; border-radius: 4px;
+    background: rgba(123,94,167,0.06);
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fi .18s ease; }
+  @keyframes fi { from { opacity:0; } to { opacity:1; } }
+
+  /* ── Input ── */
+  .input-section { display: flex; gap: 0; margin-bottom: 28px; }
+  .input-section input {
+    flex: 1;
+    background: var(--panel); border: 1px solid var(--line); border-right: none;
+    color: var(--text); font-family: 'Space Mono', monospace;
+    font-size: 20px; padding: 14px 20px; outline: none;
+    border-radius: 6px 0 0 6px;
+    transition: border-color .15s;
+    -moz-appearance: textfield;
+  }
+  .input-section input::-webkit-inner-spin-button,
+  .input-section input::-webkit-outer-spin-button { -webkit-appearance: none; }
+  .input-section input:focus { border-color: var(--purple); }
+  .input-section input::placeholder { color: var(--dim); font-size: 14px; }
+  .run-btn {
+    background: var(--purple); color: #fff; border: none;
+    padding: 14px 26px; font-family: 'Syne', sans-serif;
+    font-weight: 700; font-size: 13px; letter-spacing: .4px;
+    cursor: pointer; border-radius: 0 6px 6px 0;
+    transition: background .15s;
+  }
+  .run-btn:hover { background: #8f6dc0; }
+
+  .range-inputs { display: flex; flex: 1; }
+  .range-inputs input:first-child { border-radius: 6px 0 0 6px; border-right: none; }
+  .range-inputs input:last-child  { border-radius: 0; border-right: none; border-left: 1px solid var(--line); }
+
+  /* ── Results ── */
+  .results { display: none; }
+  .results.visible { display: block; }
+
+  .stat-row {
+    display: flex; gap: 1px; margin-bottom: 20px;
+    background: var(--line); border-radius: 7px;
+    overflow: hidden; border: 1px solid var(--line);
+  }
+  .stat-cell { flex: 1; background: var(--panel); padding: 15px 18px; }
+  .stat-cell-label {
+    font-family: 'Space Mono', monospace; font-size: 10px;
+    color: var(--dim); letter-spacing: 1px;
+    text-transform: uppercase; margin-bottom: 7px;
+  }
+  .stat-cell-value {
+    font-family: 'Space Mono', monospace; font-size: 19px;
+    font-weight: 700; color: var(--text); line-height: 1;
+  }
+  .stat-cell-value.is-prime  { color: var(--green); }
+  .stat-cell-value.not-prime { color: var(--red); }
+  .stat-cell-value.hi        { color: var(--lilac); }
+  .stat-cell-value.amber     { color: var(--amber); }
+
+  .block { border: 1px solid var(--line); border-radius: 7px; overflow: hidden; margin-bottom: 14px; }
+  .block-head {
+    background: var(--panel); border-bottom: 1px solid var(--line);
+    padding: 9px 16px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .block-head-title { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--soft); letter-spacing: 1px; text-transform: uppercase; }
+  .block-head-meta  { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--dim); }
+  .block-body { padding: 16px 18px; background: rgba(15,15,26,0.6); }
+
+  .pf-expr { font-family: 'Space Mono', monospace; font-size: 21px; color: var(--text); line-height: 1.7; word-break: break-all; }
+  .pf-base  { color: var(--lilac); }
+  .pf-times { color: var(--dim); margin: 0 8px; font-size: 17px; }
+
+  .chip-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-family: 'Space Mono', monospace; font-size: 12px;
+    padding: 4px 10px; border-radius: 4px;
+    background: rgba(255,255,255,0.03); border: 1px solid var(--line);
+    color: var(--soft); transition: color .1s;
+  }
+  .chip.prime { color: var(--lilac); border-color: rgba(184,150,240,0.22); background: rgba(123,94,167,0.07); }
+  .chip-legend { margin-top: 10px; font-family: 'Space Mono', monospace; font-size: 10px; color: var(--dim); }
+  .chip-legend span { color: var(--lilac); }
+
+  .prime-grid { display: flex; flex-wrap: wrap; gap: 6px; max-height: 280px; overflow-y: auto; }
+  .prime-grid::-webkit-scrollbar { width: 3px; }
+  .prime-grid::-webkit-scrollbar-thumb { background: var(--purple); border-radius: 3px; }
+  .p-chip {
+    font-family: 'Space Mono', monospace; font-size: 12px;
+    padding: 4px 10px; border-radius: 4px;
+    background: rgba(123,94,167,0.07); border: 1px solid rgba(123,94,167,0.18);
+    color: var(--lilac);
+  }
+
+  .bool-row { display: flex; gap: 7px; flex-wrap: wrap; }
+  .bool-tag {
+    font-family: 'Space Mono', monospace; font-size: 11px;
+    padding: 5px 11px; border-radius: 4px;
+    border: 1px solid var(--line); color: var(--soft);
+  }
+  .bool-tag.y { border-color: rgba(82,201,139,0.28); color: var(--green); background: rgba(82,201,139,0.05); }
+  .bool-tag.n { border-color: rgba(224,108,117,0.22); color: var(--red);   background: rgba(224,108,117,0.04); }
+
+  .loader { display: none; padding: 28px 0; }
+  .loader.on { display: flex; align-items: center; gap: 14px; }
+  .loader-bar { width: 100px; height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; }
+  .loader-fill { height: 100%; width: 40%; background: var(--purple); border-radius: 2px; animation: sl 1s ease-in-out infinite; }
+  @keyframes sl { 0% { transform: translateX(-100%); } 100% { transform: translateX(350%); } }
+  .loader-text { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--dim); }
+
+  .err {
+    font-family: 'Space Mono', monospace; font-size: 12px;
+    color: var(--red); background: rgba(224,108,117,0.06);
+    border: 1px solid rgba(224,108,117,0.18);
+    padding: 12px 16px; border-radius: 6px;
+  }
+
+  .algo-note { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--line); }
+  .algo-note-title { font-family: 'Space Mono', monospace; font-size: 10px; color: var(--dim); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 10px; }
+  .algo-note p { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--dim); line-height: 2.1; }
+  .algo-note .hl { color: var(--lilac); }
+
+  @media (max-width: 660px) {
+    .sidebar { display: none; }
+    .main { padding: 24px 18px 60px; }
+    .page-head { flex-direction: column; align-items: flex-start; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">Number Theory</div>
+      <div class="logo-title">Prime<br>Toolkit</div>
+    </div>
+    <nav class="nav">
+      <button class="nav-item active" onclick="switchTab('analyze', this)">
+        <span class="nav-icon">∑</span> Analyze Number
+      </button>
+      <button class="nav-item" onclick="switchTab('factors', this)">
+        <span class="nav-icon">÷</span> Find Factors
+      </button>
+      <button class="nav-item" onclick="switchTab('factorize', this)">
+        <span class="nav-icon">×</span> Factorization
+      </button>
+      <button class="nav-item" onclick="switchTab('range', this)">
+        <span class="nav-icon">∞</span> Primes in Range
+      </button>
+    </nav>
+    <div class="sidebar-foot">
+      <p>C++ backend<br>Flask server<br>Trial Division<br>Sieve of Eratosthenes<br>Euler Totient</p>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <!-- Analyze -->
+    <div class="panel active" id="panel-analyze">
+      <div class="page-head">
+        <div>
+          <div class="page-title">Analyze Number</div>
+          <div class="page-desc">primality · factors · euler totient · number class</div>
+        </div>
+        <div class="complexity-tag">O(√n)</div>
+      </div>
+      <div class="input-section">
+        <input type="number" id="inp-analyze" placeholder="enter a number, e.g. 360" min="1"/>
+        <button class="run-btn" onclick="runAnalyze()">Run →</button>
+      </div>
+      <div class="loader" id="load-analyze">
+        <div class="loader-bar"><div class="loader-fill"></div></div>
+        <span class="loader-text">computing...</span>
+      </div>
+      <div class="results" id="res-analyze"></div>
+      <div class="algo-note">
+        <div class="algo-note-title">How it works</div>
+        <p>Primality — <span class="hl">Trial Division</span>, tests divisors up to √n</p>
+        <p>Factors — paired enumeration, stores both i and n/i per step</p>
+        <p>Euler Totient — <span class="hl">φ(n)</span>, product formula over distinct prime factors</p>
+        <p>Perfect / Abundant — compares sum of proper divisors σ(n) against n</p>
+      </div>
+    </div>
+
+    <!-- Factors -->
+    <div class="panel" id="panel-factors">
+      <div class="page-head">
+        <div>
+          <div class="page-title">Find Factors</div>
+          <div class="page-desc">all divisors of n, prime factors highlighted</div>
+        </div>
+        <div class="complexity-tag">O(√n)</div>
+      </div>
+      <div class="input-section">
+        <input type="number" id="inp-factors" placeholder="enter a number, e.g. 120" min="1"/>
+        <button class="run-btn" onclick="runFactors()">Run →</button>
+      </div>
+      <div class="loader" id="load-factors">
+        <div class="loader-bar"><div class="loader-fill"></div></div>
+        <span class="loader-text">computing...</span>
+      </div>
+      <div class="results" id="res-factors"></div>
+      <div class="algo-note">
+        <div class="algo-note-title">How it works</div>
+        <p>Iterates i from 1 → <span class="hl">√n</span>, stores both i and n/i when i | n</p>
+        <p>Result sorted ascending. <span class="hl">Purple chips</span> are prime divisors.</p>
+      </div>
+    </div>
+
+    <!-- Factorize -->
+    <div class="panel" id="panel-factorize">
+      <div class="page-head">
+        <div>
+          <div class="page-title">Prime Factorization</div>
+          <div class="page-desc">unique prime product decomposition</div>
+        </div>
+        <div class="complexity-tag">O(√n)</div>
+      </div>
+      <div class="input-section">
+        <input type="number" id="inp-factorize" placeholder="enter a number, e.g. 1260" min="1"/>
+        <button class="run-btn" onclick="runFactorize()">Run →</button>
+      </div>
+      <div class="loader" id="load-factorize">
+        <div class="loader-bar"><div class="loader-fill"></div></div>
+        <span class="loader-text">computing...</span>
+      </div>
+      <div class="results" id="res-factorize"></div>
+      <div class="algo-note">
+        <div class="algo-note-title">How it works</div>
+        <p>Divides n by each prime p (from 2) while p | n, increments exponent</p>
+        <p>Guaranteed unique by <span class="hl">Fundamental Theorem of Arithmetic</span></p>
+      </div>
+    </div>
+
+    <!-- Range -->
+    <div class="panel" id="panel-range">
+      <div class="page-head">
+        <div>
+          <div class="page-title">Primes in Range</div>
+          <div class="page-desc">sieve of eratosthenes · prime density</div>
+        </div>
+        <div class="complexity-tag">O(n log log n)</div>
+      </div>
+      <div class="input-section">
+        <div class="range-inputs">
+          <input type="number" id="inp-lo" placeholder="from" min="1"/>
+          <input type="number" id="inp-hi" placeholder="to"   min="1"/>
+        </div>
+        <button class="run-btn" onclick="runRange()">Run →</button>
+      </div>
+      <div class="loader" id="load-range">
+        <div class="loader-bar"><div class="loader-fill"></div></div>
+        <span class="loader-text">sieving...</span>
+      </div>
+      <div class="results" id="res-range"></div>
+      <div class="algo-note">
+        <div class="algo-note-title">How it works</div>
+        <p><span class="hl">Sieve of Eratosthenes</span> — boolean array, marks multiples of each prime</p>
+        <p>Most efficient known method for bulk prime generation in a bounded range</p>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+function switchTab(name, el) {
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+}
+
+const show = id => document.getElementById(id).classList.add('visible');
+const hide = id => document.getElementById(id).classList.remove('visible');
+const loading = (id, on) => document.getElementById(id).classList.toggle('on', on);
+
+function isPrimeLocal(n) {
+  if (n < 2) return false;
+  if (n < 4) return true;
+  if (n % 2 === 0 || n % 3 === 0) return false;
+  for (let i = 5; i * i <= n; i += 6)
+    if (n % i === 0 || n % (i + 2) === 0) return false;
+  return true;
+}
+
+async function post(url, body) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  return r.json();
+}
+
+const errHtml = msg => `<div class="err">error: ${msg}</div>`;
+
+function formatPF(pf) {
+  if (!pf) return '—';
+  return pf.split(' x ').map(part => {
+    const [base, exp] = part.split('^');
+    return exp
+      ? `<span class="pf-base">${base}</span><sup style="font-size:12px;color:var(--dim)">${exp}</sup>`
+      : `<span class="pf-base">${base}</span>`;
+  }).join('<span class="pf-times">×</span>');
+}
+
+async function runAnalyze() {
+  const n = document.getElementById('inp-analyze').value.trim();
+  if (!n) return;
+  const res = document.getElementById('res-analyze');
+  res.innerHTML = ''; hide('res-analyze');
+  loading('load-analyze', true);
+  const d = await post('/api/analyze', { number: parseInt(n) }).catch(e => ({ error: e.message }));
+  loading('load-analyze', false);
+  show('res-analyze');
+  if (d.error) { res.innerHTML = errHtml(d.error); return; }
+
+  res.innerHTML = `
+    <div class="stat-row">
+      <div class="stat-cell">
+        <div class="stat-cell-label">Number</div>
+        <div class="stat-cell-value amber">${d.number.toLocaleString()}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-cell-label">Classification</div>
+        <div class="stat-cell-value ${d.is_prime ? 'is-prime' : 'not-prime'}">${d.is_prime ? 'prime' : 'composite'}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-cell-label">Divisors</div>
+        <div class="stat-cell-value hi">${d.factor_count}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-cell-label">φ(n)</div>
+        <div class="stat-cell-value">${d.euler_totient.toLocaleString()}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-cell-label">Largest p</div>
+        <div class="stat-cell-value">${d.largest_prime_factor.toLocaleString()}</div>
+      </div>
+    </div>
+    <div class="block">
+      <div class="block-head">
+        <span class="block-head-title">Prime Factorization</span>
+        <span class="block-head-meta">Fundamental Theorem of Arithmetic</span>
+      </div>
+      <div class="block-body"><div class="pf-expr">${formatPF(d.prime_factorization)}</div></div>
+    </div>
+    <div class="block">
+      <div class="block-head">
+        <span class="block-head-title">All Divisors</span>
+        <span class="block-head-meta">${d.factor_count} total</span>
+      </div>
+      <div class="block-body">
+        <div class="chip-wrap">
+          ${d.factors.map(f => `<span class="chip ${isPrimeLocal(parseInt(f)) ? 'prime' : ''}">${f}</span>`).join('')}
+        </div>
+        <div class="chip-legend"><span>■</span> prime divisors</div>
+      </div>
+    </div>
+    <div class="block">
+      <div class="block-head"><span class="block-head-title">Number Class</span></div>
+      <div class="block-body">
+        <div class="bool-row">
+          <span class="bool-tag ${d.is_prime    ? 'y':'n'}">${d.is_prime    ? '✓':'✗'} prime</span>
+          <span class="bool-tag ${d.is_perfect  ? 'y':'n'}">${d.is_perfect  ? '✓':'✗'} perfect</span>
+          <span class="bool-tag ${d.is_abundant ? 'y':'n'}">${d.is_abundant ? '✓':'✗'} abundant</span>
+          ${!d.is_prime && !d.is_perfect && !d.is_abundant ? '<span class="bool-tag">→ deficient</span>' : ''}
+        </div>
+      </div>
+    </div>`;
+}
+
+async function runFactors() {
+  const n = document.getElementById('inp-factors').value.trim();
+  if (!n) return;
+  const res = document.getElementById('res-factors');
+  res.innerHTML = ''; hide('res-factors');
+  loading('load-factors', true);
+  const d = await post('/api/factors', { number: parseInt(n) }).catch(e => ({ error: e.message }));
+  loading('load-factors', false);
+  show('res-factors');
+  if (d.error) { res.innerHTML = errHtml(d.error); return; }
+
+  res.innerHTML = `
+    <div class="stat-row">
+      <div class="stat-cell">
+        <div class="stat-cell-label">Number</div>
+        <div class="stat-cell-value amber">${d.number.toLocaleString()}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-cell-label">Total Divisors</div>
+        <div class="stat-cell-value hi">${d.factor_count}</div>
+      </div>
+    </div>
+    <div class="block">
+      <div class="block-head">
+        <span class="block-head-title">Divisors of ${d.number}</span>
+        <span class="block-head-meta">${d.factor_count} values</span>
+      </div>
+      <div class="block-body">
+        <div class="chip-wrap">
+          ${d.factors.map(f => `<span class="chip ${isPrimeLocal(parseInt(f)) ? 'prime' : ''}">${f}</span>`).join('')}
+        </div>
+        <div class="chip-legend"><span>■</span> prime</div>
+      </div>
+    </div>`;
+}
+
+async function runFactorize() {
+  const n = document.getElementById('inp-factorize').value.trim();
+  if (!n) return;
+  const res = document.getElementById('res-factorize');
+  res.innerHTML = ''; hide('res-factorize');
+  loading('load-factorize', true);
+  const d = await post('/api/factorize', { number: parseInt(n) }).catch(e => ({ error: e.message }));
+  loading('load-factorize', false);
+  show('res-factorize');
+  if (d.error) { res.innerHTML = errHtml(d.error); return; }
+
+  res.innerHTML = `
+    <div class="stat-row">
+      <div class="stat-cell">
+        <div class="stat-cell-label">Number</div>
+        <div class="stat-cell-value amber">${d.number.toLocaleString()}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-cell-label">Largest Prime</div>
+        <div class="stat-cell-value hi">${d.largest_prime_factor.toLocaleString()}</div>
+      </div>
+    </div>
+    <div class="block">
+      <div class="block-head">
+        <span class="block-head-title">Prime Factorization</span>
+        <span class="block-head-meta">unique decomposition</span>
+      </div>
+      <div class="block-body"><div class="pf-expr">${formatPF(d.prime_factorization)}</div></div>
+    </div>`;
+}
+
+async function runRange() {
+  const lo = document.getElementById('inp-lo').value.trim();
+  const hi = document.getElementById('inp-hi').value.trim();
+  if (!lo || !hi) return;
+  const res = document.getElementById('res-range');
+  res.innerHTML = ''; hide('res-range');
+  loading('load-range', true);
+  const d = await post('/api/range', { lo: parseInt(lo), hi: parseInt(hi) }).catch(e => ({ error: e.message }));
+  loading('load-range', false);
+  show('res-range');
+  if (d.error) { res.innerHTML = errHtml(d.error); return; }
+
+  const total = parseInt(hi) - parseInt(lo) + 1;
+  const density = d.count > 0 ? ((d.count / total) * 100).toFixed(2) : '0.00';
+
+  res.innerHTML = `
+    <div class="stat-row">
+      <div class="stat-cell">
+        <div class="stat-cell-label">Range</div>
+        <div class="stat-cell-value" style="font-size:15px">${lo} – ${hi}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-cell-label">Integers</div>
+        <div class="stat-cell-value">${total.toLocaleString()}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-cell-label">Primes</div>
+        <div class="stat-cell-value hi">${d.count.toLocaleString()}</div>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-cell-label">Density</div>
+        <div class="stat-cell-value amber">${density}%</div>
+      </div>
+    </div>
+    <div class="block">
+      <div class="block-head">
+        <span class="block-head-title">Prime Numbers</span>
+        <span class="block-head-meta">${d.count} found in [${lo}, ${hi}]</span>
+      </div>
+      <div class="block-body">
+        <div class="prime-grid">
+          ${d.primes.map(p => `<span class="p-chip">${p}</span>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const t = e.target.id;
+  if (t === 'inp-analyze')   runAnalyze();
+  if (t === 'inp-factors')   runFactors();
+  if (t === 'inp-factorize') runFactorize();
+  if (t === 'inp-lo' || t === 'inp-hi') runRange();
+});
+</script>
+</body>
+</html>
